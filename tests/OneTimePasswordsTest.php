@@ -1,6 +1,8 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Sleep;
+use Spatie\OneTimePasswords\Actions\ConsumeOneTimePasswordAction;
 use Spatie\OneTimePasswords\Enums\ConsumeOneTimePasswordResult;
 use Spatie\OneTimePasswords\Support\OriginInspector\DoNotEnforceOrigin;
 use Spatie\OneTimePasswords\Tests\TestSupport\Models\User;
@@ -180,4 +182,40 @@ it('pads execution time via Timebox when the one-time password is invalid', func
     expect($result)->toBe(ConsumeOneTimePasswordResult::IncorrectOneTimePassword);
 
     Sleep::assertSleptTimes(1);
+});
+
+it('rate limits incorrect attempts made from the origin the password was requested on', function () {
+    config()->set('one-time-passwords.rate_limit_attempts.max_attempts_per_user', 3);
+
+    $oneTimePassword = $this->user->createOneTimePassword();
+    $wrongPassword = $oneTimePassword->password === '000000' ? '111111' : '000000';
+
+    foreach (range(1, config('one-time-passwords.rate_limit_attempts.max_attempts_per_user')) as $attempt) {
+        expect($this->user->consumeOneTimePassword($wrongPassword))
+            ->toBe(ConsumeOneTimePasswordResult::IncorrectOneTimePassword);
+    }
+
+    expect($this->user->consumeOneTimePassword($oneTimePassword->password))
+        ->toBe(ConsumeOneTimePasswordResult::RateLimitExceeded);
+});
+
+it('does not let attempts from another origin use up the rate limit of the legitimate origin', function () {
+    config()->set('one-time-passwords.rate_limit_attempts.max_attempts_per_user', 3);
+
+    $oneTimePassword = $this->user->createOneTimePassword();
+    $wrongPassword = $oneTimePassword->password === '000000' ? '111111' : '000000';
+
+    $otherOrigin = Request::create('/', 'POST', server: [
+        'REMOTE_ADDR' => '203.0.113.10',
+        'HTTP_USER_AGENT' => 'some-other-user-agent',
+    ]);
+
+    $action = app(ConsumeOneTimePasswordAction::class);
+
+    foreach (range(1, config('one-time-passwords.rate_limit_attempts.max_attempts_per_user') + 1) as $attempt) {
+        $action->execute($this->user, $wrongPassword, $otherOrigin);
+    }
+
+    expect($this->user->consumeOneTimePassword($oneTimePassword->password))
+        ->toBe(ConsumeOneTimePasswordResult::Ok);
 });

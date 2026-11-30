@@ -7,6 +7,8 @@ By default, the package will only accept a one-time password if the request is c
 
 The origin is determined by looking at the IP address of the request and the user agent. This is implemented in the `Spatie\OneTimePasswords\Support\OriginInspector\DefaultOriginEnforcer` class.
 
+An attempt made from an origin that none of the user's active one-time passwords was requested on is rejected with `ConsumeOneTimePasswordResult::DifferentOrigin` before the per-user rate limit is applied. Such attempts can never succeed, so they do not use up the rate limit of the user's own origin.
+
 ## Customizing the origin enforcement
 
 You can override this behavior by implementing your own `OriginEnforcer` class. This class should implement the `Spatie\OneTimePasswords\Support\OriginInspector\OriginEnforcer` interface.

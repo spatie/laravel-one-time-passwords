@@ -46,6 +46,10 @@ class ConsumeOneTimePasswordAction
     ): ConsumeOneTimePasswordResult {
         $oneTimePasswords = $this->getAllOneTimePasswordsForUser($user);
 
+        if (! $this->hasOneTimePasswordForOrigin($oneTimePasswords, $request)) {
+            return $this->onFailedToValidate($user, ConsumeOneTimePasswordResult::DifferentOrigin);
+        }
+
         if (! $this->allowedByRateLimit($user)) {
             return $this->onFailedToValidate($user, ConsumeOneTimePasswordResult::RateLimitExceeded);
         }
@@ -87,6 +91,23 @@ class ConsumeOneTimePasswordAction
     protected function getAllOneTimePasswordsForUser(Authenticatable $user): Collection
     {
         return $user->oneTimePasswords()->get();
+    }
+
+    /**
+     * Attempts from an origin that no active one-time password was requested on
+     * can never succeed, so they must not count towards the per-user rate limit.
+     *
+     * @param  Collection<int, OneTimePassword>  $oneTimePasswords
+     */
+    protected function hasOneTimePasswordForOrigin(Collection $oneTimePasswords, Request $request): bool
+    {
+        if ($oneTimePasswords->isEmpty()) {
+            return true;
+        }
+
+        return $oneTimePasswords->contains(
+            fn (OneTimePassword $oneTimePassword) => $this->originEnforcer->verifyProperties($oneTimePassword, $request),
+        );
     }
 
     protected function validateRequestProperties(
