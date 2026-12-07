@@ -94,9 +94,6 @@ class ConsumeOneTimePasswordAction
     }
 
     /**
-     * Attempts from an origin that no active one-time password was requested on
-     * can never succeed, so they must not count towards the per-user rate limit.
-     *
      * @param  Collection<int, OneTimePassword>  $oneTimePasswords
      */
     protected function hasOneTimePasswordForOrigin(Collection $oneTimePasswords, Request $request): bool
