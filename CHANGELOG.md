@@ -2,6 +2,23 @@
 
 All notable changes to `laravel-one-time-passwords` will be documented in this file.
 
+## 1.1.3 - 2026-12-07
+
+### Fixed
+
+- Requests whose origin matches none of a user's stored one-time passwords no longer consume that user's OTP attempt limit. With the default enforcer, origin means the client IP address and user agent.
+- Same-origin attempts remain rate limited. Disabling origin enforcement preserves the existing rate-limiting behavior.
+
+Requests rejected by the early origin check now return `ConsumeOneTimePasswordResult::DifferentOrigin`, including when the code is incorrect. No `Origin` or `Referer` header is required.
+
+### Tests and maintenance
+
+- Added regression coverage for foreign-origin attempts, multiple passwords, disabled enforcement, and trusted proxies without origin headers.
+- Run the existing test matrix on fork pull requests.
+- Expanded the test tooling for PHP 8.6 and updated the README ad image URLs.
+
+**Full changelog**: https://github.com/spatie/laravel-one-time-passwords/compare/1.1.2...1.1.3
+
 ## 1.1.2 - 2026-07-22
 
 ### What's Changed
