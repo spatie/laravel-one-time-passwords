@@ -1,6 +1,9 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Sleep;
+use Spatie\OneTimePasswords\Actions\ConsumeOneTimePasswordAction;
+use Spatie\OneTimePasswords\Actions\CreateOneTimePasswordAction;
 use Spatie\OneTimePasswords\Enums\ConsumeOneTimePasswordResult;
 use Spatie\OneTimePasswords\Support\OriginInspector\DoNotEnforceOrigin;
 use Spatie\OneTimePasswords\Tests\TestSupport\Models\User;
@@ -180,4 +183,110 @@ it('pads execution time via Timebox when the one-time password is invalid', func
     expect($result)->toBe(ConsumeOneTimePasswordResult::IncorrectOneTimePassword);
 
     Sleep::assertSleptTimes(1);
+});
+
+it('rate limits incorrect attempts made from the origin the password was requested on', function () {
+    config()->set('one-time-passwords.rate_limit_attempts.max_attempts_per_user', 3);
+
+    $oneTimePassword = $this->user->createOneTimePassword();
+
+    foreach (range(1, config('one-time-passwords.rate_limit_attempts.max_attempts_per_user')) as $attempt) {
+        expect($this->user->consumeOneTimePassword('wrong-password'))
+            ->toBe(ConsumeOneTimePasswordResult::IncorrectOneTimePassword);
+    }
+
+    expect($this->user->consumeOneTimePassword($oneTimePassword->password))
+        ->toBe(ConsumeOneTimePasswordResult::RateLimitExceeded);
+});
+
+it('does not let attempts from another origin use up the rate limit of the legitimate origin', function (array $server) {
+    config()->set('one-time-passwords.rate_limit_attempts.max_attempts_per_user', 3);
+
+    $oneTimePassword = $this->user->createOneTimePassword();
+
+    $otherOrigin = Request::create('/', 'POST', server: $server);
+
+    $action = app(ConsumeOneTimePasswordAction::class);
+
+    foreach (range(1, config('one-time-passwords.rate_limit_attempts.max_attempts_per_user') + 1) as $attempt) {
+        expect($action->execute($this->user, 'wrong-password', $otherOrigin))
+            ->toBe(ConsumeOneTimePasswordResult::DifferentOrigin);
+    }
+
+    expect($action->execute($this->user, $oneTimePassword->password, $otherOrigin))
+        ->toBe(ConsumeOneTimePasswordResult::DifferentOrigin);
+
+    expect($this->user->consumeOneTimePassword($oneTimePassword->password))
+        ->toBe(ConsumeOneTimePasswordResult::Ok);
+})->with([
+    'different IP' => [['REMOTE_ADDR' => '203.0.113.10']],
+    'different user agent' => [['HTTP_USER_AGENT' => 'some-other-user-agent']],
+    'different IP and user agent' => [[
+        'REMOTE_ADDR' => '203.0.113.10',
+        'HTTP_USER_AGENT' => 'some-other-user-agent',
+    ]],
+]);
+
+it('still rate limits other origins when origin enforcement is disabled', function (string $key, mixed $value) {
+    updateConfig($key, $value);
+    config()->set('one-time-passwords.rate_limit_attempts.max_attempts_per_user', 1);
+
+    $oneTimePassword = $this->user->createOneTimePassword();
+    $otherOrigin = Request::create('/', 'POST', server: ['REMOTE_ADDR' => '203.0.113.10']);
+
+    expect(app(ConsumeOneTimePasswordAction::class)->execute($this->user, 'wrong-password', $otherOrigin))
+        ->toBe(ConsumeOneTimePasswordResult::IncorrectOneTimePassword);
+
+    expect($this->user->consumeOneTimePassword($oneTimePassword->password))
+        ->toBe(ConsumeOneTimePasswordResult::RateLimitExceeded);
+})->with([
+    'config flag' => ['one-time-passwords.enforce_same_origin', false],
+    'origin enforcer' => ['one-time-passwords.origin_enforcer', DoNotEnforceOrigin::class],
+]);
+
+it('checks the origin of the submitted password even when another password matches the request origin', function () {
+    config()->set('one-time-passwords.only_one_active_one_time_password_per_user', false);
+
+    $firstPassword = $this->user->createOneTimePassword();
+    $otherOrigin = Request::create('/', 'POST', server: ['REMOTE_ADDR' => '203.0.113.10']);
+    $secondPassword = app(CreateOneTimePasswordAction::class)->execute($this->user, request: $otherOrigin);
+
+    $firstPassword->update(['password' => '123456']);
+    $secondPassword->update(['password' => '654321']);
+
+    expect(app(ConsumeOneTimePasswordAction::class)->execute($this->user, $firstPassword->password, $otherOrigin))
+        ->toBe(ConsumeOneTimePasswordResult::DifferentOrigin);
+
+    expect(app(ConsumeOneTimePasswordAction::class)->execute($this->user, $secondPassword->password, $otherOrigin))
+        ->toBe(ConsumeOneTimePasswordResult::Ok);
+
+    expect($this->user->consumeOneTimePassword($firstPassword->password))
+        ->toBe(ConsumeOneTimePasswordResult::Ok);
+});
+
+it('accepts matching client properties behind trusted proxies without requiring origin or referer headers', function () {
+    $trustedProxies = Request::getTrustedProxies();
+    $trustedHeaderSet = Request::getTrustedHeaderSet();
+    Request::setTrustedProxies(['10.0.0.1', '10.0.0.2'], Request::HEADER_X_FORWARDED_FOR);
+
+    try {
+        $creationRequest = Request::create('/', 'POST', server: [
+            'REMOTE_ADDR' => '10.0.0.1',
+            'HTTP_X_FORWARDED_FOR' => '203.0.113.10',
+            'HTTP_USER_AGENT' => 'legitimate-browser',
+        ]);
+        $consumeRequest = Request::create('/livewire/update', 'POST', server: [
+            'REMOTE_ADDR' => '10.0.0.2',
+            'HTTP_X_FORWARDED_FOR' => '203.0.113.10',
+            'HTTP_USER_AGENT' => 'legitimate-browser',
+            'HTTP_X_LIVEWIRE' => 'true',
+        ]);
+
+        $oneTimePassword = app(CreateOneTimePasswordAction::class)->execute($this->user, request: $creationRequest);
+
+        expect(app(ConsumeOneTimePasswordAction::class)->execute($this->user, $oneTimePassword->password, $consumeRequest))
+            ->toBe(ConsumeOneTimePasswordResult::Ok);
+    } finally {
+        Request::setTrustedProxies($trustedProxies, $trustedHeaderSet);
+    }
 });
