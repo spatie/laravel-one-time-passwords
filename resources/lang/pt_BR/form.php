@@ -7,6 +7,7 @@ return [
 
     'one_time_password_form_title' => 'Digite seu código de acesso',
     'password_label' => 'Código de acesso',
+    'remember_me' => 'Lembrar de mim',
     'submit_login_code_button' => 'Enviar código de acesso único',
 
     'resend_code' => 'Reenviar código',

@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Spatie\OneTimePasswords\Models\Concerns\HasOneTimePasswords;
 use Spatie\OneTimePasswords\Rules\OneTimePasswordRule;
@@ -15,6 +16,11 @@ class OneTimePasswordComponent extends Component
     public ?string $email = null;
 
     public string $oneTimePassword = '';
+
+    #[Locked]
+    public bool $showRememberMe = false;
+
+    public bool $remember = false;
 
     public bool $isFixedEmail = false;
 
@@ -122,7 +128,7 @@ class OneTimePasswordComponent extends Component
 
     public function authenticate(Authenticatable $user): void
     {
-        auth()->login($user);
+        auth()->login($user, $this->showRememberMe && $this->remember);
     }
 
     public function showViewName(): string

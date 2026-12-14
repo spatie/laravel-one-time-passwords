@@ -7,6 +7,7 @@ return [
 
     'one_time_password_form_title' => 'Введите ваш код для входа',
     'password_label' => 'Код для входа',
+    'remember_me' => 'Запомнить меня',
     'submit_login_code_button' => 'Подтвердить одноразовый код',
 
     'resend_code' => 'Отправить код повторно',

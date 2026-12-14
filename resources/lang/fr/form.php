@@ -7,6 +7,7 @@ return [
 
     'one_time_password_form_title' => 'Entrez votre code de connexion',
     'password_label' => 'Code de connexion',
+    'remember_me' => 'Se souvenir de moi',
     'submit_login_code_button' => 'Envoyer le code de connexion',
 
     'resend_code' => 'Renvoyer le code',

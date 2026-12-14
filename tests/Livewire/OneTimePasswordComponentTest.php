@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
@@ -29,7 +31,19 @@ it('shows the one-time password form when email is provided during mount', funct
         ->assertSet('displayingEmailForm', false)
         ->assertSet('isFixedEmail', true)
         ->assertSet('email', $this->user->email)
+        ->assertDontSeeHtml('wire:model="remember"')
         ->assertViewIs('one-time-passwords::livewire.one-time-password-form');
+});
+
+it('offers remember me only on the code form when enabled', function () {
+    Livewire::test(OneTimePasswordComponent::class, ['showRememberMe' => true])
+        ->assertDontSeeHtml('wire:model="remember"')
+        ->set('email', $this->user->email)
+        ->call('submitEmail')
+        ->assertSeeHtml('type="checkbox"')
+        ->assertSeeHtml('wire:model="remember"')
+        ->assertSee(__('one-time-passwords::form.remember_me'))
+        ->assertSet('remember', false);
 });
 
 it('uses custom redirect when provided', function () {
@@ -108,3 +122,25 @@ it('authenticates user when valid one-time password is provided', function () {
 
     $this->assertAuthenticated();
 });
+
+it('remembers a login only when the checkbox is enabled and checked', function (bool $showRememberMe, bool $remember, bool $expected) {
+    Event::fake([Login::class]);
+
+    $oneTimePassword = $this->user->createOneTimePassword();
+
+    Livewire::test(OneTimePasswordComponent::class, [
+        'email' => $this->user->email,
+        'showRememberMe' => $showRememberMe,
+    ])
+        ->set('remember', $remember)
+        ->set('oneTimePassword', $oneTimePassword->password)
+        ->call('submitOneTimePassword')
+        ->assertRedirect('/home');
+
+    $this->assertAuthenticatedAs($this->user);
+    Event::assertDispatched(Login::class, fn (Login $event) => $event->remember === $expected);
+})->with([
+    'hidden with a submitted value' => [false, true, false],
+    'unchecked' => [true, false, false],
+    'checked' => [true, true, true],
+]);
