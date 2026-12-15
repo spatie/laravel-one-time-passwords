@@ -7,6 +7,7 @@ return [
 
     'one_time_password_form_title' => 'أدخل رمز التحقق الخاص بك',
     'password_label' => 'رمز تسجيل الدخول',
+    'remember_me' => 'تذكرني',
     'submit_login_code_button' => 'إرسال رمز التحقق',
 
     'resend_code' => 'إعادة إرسال رمز التحقق',

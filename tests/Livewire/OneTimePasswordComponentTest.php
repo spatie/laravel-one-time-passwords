@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Spatie\OneTimePasswords\Livewire\OneTimePasswordComponent;
 use Spatie\OneTimePasswords\Notifications\OneTimePasswordNotification;
@@ -14,7 +15,10 @@ beforeEach(function () {
 
     config()->set('one-time-passwords.redirect_successful_authentication_to', '/home');
 
-    $this->user = User::factory()->create(['email' => 'test@example.com']);
+    $this->user = User::factory()->create([
+        'email' => 'test@example.com',
+        'remember_token' => null,
+    ]);
 
     Notification::fake();
 });
@@ -29,7 +33,19 @@ it('shows the one-time password form when email is provided during mount', funct
         ->assertSet('displayingEmailForm', false)
         ->assertSet('isFixedEmail', true)
         ->assertSet('email', $this->user->email)
+        ->assertDontSeeHtml('wire:model="remember"')
         ->assertViewIs('one-time-passwords::livewire.one-time-password-form');
+});
+
+it('offers remember me only on the code form when enabled', function () {
+    Livewire::test(OneTimePasswordComponent::class, ['showRememberMe' => true])
+        ->assertDontSeeHtml('wire:model="remember"')
+        ->set('email', $this->user->email)
+        ->call('submitEmail')
+        ->assertSeeHtml('type="checkbox"')
+        ->assertSeeHtml('wire:model="remember"')
+        ->assertSee(__('one-time-passwords::form.remember_me'))
+        ->assertSet('remember', false);
 });
 
 it('uses custom redirect when provided', function () {
@@ -107,4 +123,53 @@ it('authenticates user when valid one-time password is provided', function () {
         ->assertRedirect('/home');
 
     $this->assertAuthenticated();
+
+    expect($this->user->fresh()->getRememberToken())->toBeEmpty();
+    expect(cookie()->hasQueued(auth()->getRecallerName()))->toBeFalse();
+});
+
+it('remembers a login only when the checkbox is enabled and checked', function (bool $showRememberMe, bool $remember, bool $expected) {
+    $oneTimePassword = $this->user->createOneTimePassword();
+
+    Livewire::test(OneTimePasswordComponent::class, [
+        'email' => $this->user->email,
+        'showRememberMe' => $showRememberMe,
+    ])
+        ->set('remember', $remember)
+        ->set('oneTimePassword', $oneTimePassword->password)
+        ->call('submitOneTimePassword')
+        ->assertRedirect('/home');
+
+    $this->assertAuthenticatedAs($this->user);
+
+    expect((bool) $this->user->fresh()->getRememberToken())->toBe($expected);
+    expect(cookie()->hasQueued(auth()->getRecallerName()))->toBe($expected);
+})->with([
+    'hidden with a submitted value' => [false, true, false],
+    'unchecked' => [true, false, false],
+    'checked' => [true, true, true],
+]);
+
+it('does not allow the client to enable remember me', function () {
+    Livewire::test(OneTimePasswordComponent::class, ['email' => $this->user->email])
+        ->set('showRememberMe', true);
+})->throws(CannotUpdateLockedPropertyException::class);
+
+it('does not remember a user when the code is invalid', function () {
+    $oneTimePassword = $this->user->createOneTimePassword();
+
+    Livewire::test(OneTimePasswordComponent::class, [
+        'email' => $this->user->email,
+        'showRememberMe' => true,
+    ])
+        ->set('remember', true)
+        ->set('oneTimePassword', "{$oneTimePassword->password}invalid")
+        ->call('submitOneTimePassword')
+        ->assertHasErrors('oneTimePassword')
+        ->assertNoRedirect();
+
+    $this->assertGuest();
+
+    expect($this->user->fresh()->getRememberToken())->toBeEmpty();
+    expect(cookie()->hasQueued(auth()->getRecallerName()))->toBeFalse();
 });

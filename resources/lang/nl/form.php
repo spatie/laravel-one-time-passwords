@@ -7,6 +7,7 @@ return [
 
     'one_time_password_form_title' => 'Voer je inlogcode in',
     'password_label' => 'Inlogincode',
+    'remember_me' => 'Ingelogd blijven',
     'submit_login_code_button' => 'Verzend eenmalige inlogincode',
 
     'resend_code' => 'Code opnieuw verzenden',

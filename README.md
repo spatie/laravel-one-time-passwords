@@ -24,6 +24,8 @@ The package ships with a Livewire component to allow users to log in using a one
 
 ![image](/docs/images/form-code.png)
 
+To show a **Remember me** checkbox on the login code form, add `:show-remember-me="true"` to the `<livewire:one-time-password>` tag. The checkbox is hidden by default.
+
 ### Enhanced UI with Flux
 
 For an improved OTP input experience, you can optionally install [Flux](https://fluxui.dev). When Flux is detected, the package will automatically use the [Flux OTP input component](https://fluxui.dev/components/otp-input) instead of a standard text input.

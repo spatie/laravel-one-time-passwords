@@ -27,6 +27,18 @@ If you want to use the component only for consuming a one-time password, you can
 
 This will skip the email address input and directly show the form for entering the one-time password.
 
+### Remembering the user
+
+By default, the component logs the user in for the current session. To let users stay signed in, enable the **Remember me** checkbox on the login code form.
+
+```html
+<livewire:one-time-password :show-remember-me="true" />
+```
+
+The checkbox starts unchecked. When a user checks it and enters a valid code, Laravel [remembers the user](https://laravel.com/docs/13.x/authentication#remembering-users). Make sure your `users` table has a `remember_token` column.
+
+![Login code form with an unchecked Remember me checkbox](/docs/laravel-one-time-passwords/v2/images/form-code-remember-me.png)
+
 ### Redirecting after successful authentication
 
 By default, authenticated users will be redirected to the url specified in the `redirect_successful_authentication_to` property of the `one-time-passwords` config file.
@@ -46,6 +58,10 @@ You can install Flux by following the instructions on their website: [https://fl
 Once Flux is installed, the package will automatically detect it and use the Flux OTP input component instead of the default text input.
 
 ![image](/docs/laravel-one-time-passwords/v2/images/flux.jpg)
+
+The `show-remember-me` option also works with Flux.
+
+![Flux login code form with an unchecked Remember me checkbox](/docs/laravel-one-time-passwords/v2/images/flux-remember-me.png)
 
 ## Customizing the styling
 
