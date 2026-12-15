@@ -2,6 +2,22 @@
 
 All notable changes to `laravel-one-time-passwords` will be documented in this file.
 
+## 1.2.0 - 2026-12-15
+
+### Added
+
+- Add an optional **Remember me** checkbox to the bundled Livewire login code form, including the Flux integration, by @MoatasemGamal in https://github.com/spatie/laravel-one-time-passwords/pull/67.
+- Enable it with `<livewire:one-time-password :show-remember-me="true" />`. The checkbox is hidden by default and starts unchecked when enabled, so existing forms keep their current session-only behavior.
+- Add checkbox labels for all eight supported locales and document the option and Laravel's `remember_token` requirement.
+
+### Security and compatibility
+
+- Remember the user only after a valid code, when the option is enabled and the checkbox is checked. Client changes cannot enable the option, and a submitted checkbox value has no effect while it is disabled.
+- Add regression coverage for remember cookies, stored tokens, locked options, and invalid codes. Verify the feature with Livewire 3 and 4.
+- Give the checkbox label a 44px touch target.
+
+**Full changelog**: https://github.com/spatie/laravel-one-time-passwords/compare/1.1.3...1.2.0
+
 ## 1.1.3 - 2026-12-07
 
 ### Fixed
@@ -23,7 +39,7 @@ Requests rejected by the early origin check now return `ConsumeOneTimePasswordRe
 
 ### What's Changed
 
-* Bump actions/checkout from 6 to 7 by @dependabot[bot] in https://github.com/spatie/laravel-one-time-passwords/pull/60
+* Bump actions/checkout from 6 to 7 by @dependabot\[bot\] in https://github.com/spatie/laravel-one-time-passwords/pull/60
 * Add index to expires_at column by @damiogunsiji in https://github.com/spatie/laravel-one-time-passwords/pull/61
 
 ### New Contributors
@@ -36,8 +52,8 @@ Requests rejected by the early origin check now return `ConsumeOneTimePasswordRe
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot[bot] in https://github.com/spatie/laravel-one-time-passwords/pull/54
-* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot[bot] in https://github.com/spatie/laravel-one-time-passwords/pull/57
+* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-one-time-passwords/pull/54
+* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-one-time-passwords/pull/57
 * Remove redundant session regeneration line from README example by @vincenzoraco in https://github.com/spatie/laravel-one-time-passwords/pull/58
 * Return early from Timebox on successful OTP consumption by @vincenzoraco in https://github.com/spatie/laravel-one-time-passwords/pull/59
 
@@ -69,7 +85,7 @@ Support Laravel 13
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot[bot] in https://github.com/spatie/laravel-one-time-passwords/pull/50
+* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-one-time-passwords/pull/50
 * Feature: add German translation by @gpluess in https://github.com/spatie/laravel-one-time-passwords/pull/48
 
 ### New Contributors
@@ -82,7 +98,7 @@ Support Laravel 13
 
 ### What's Changed
 
-* Bump actions/checkout from 5 to 6 by @dependabot[bot] in https://github.com/spatie/laravel-one-time-passwords/pull/45
+* Bump actions/checkout from 5 to 6 by @dependabot\[bot\] in https://github.com/spatie/laravel-one-time-passwords/pull/45
 * Add support for Flux by @freekmurze in https://github.com/spatie/laravel-one-time-passwords/pull/46
 * Add English translation for `rate_limit_exceeded` by @lorenzolosa in https://github.com/spatie/laravel-one-time-passwords/pull/47
 
@@ -112,9 +128,9 @@ Support Laravel 13
 
 * Update installation-setup.md by @BurtDS in https://github.com/spatie/laravel-one-time-passwords/pull/23
 * Update README.md by @ibra-br in https://github.com/spatie/laravel-one-time-passwords/pull/26
-* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot[bot] in https://github.com/spatie/laravel-one-time-passwords/pull/28
-* Bump actions/checkout from 4 to 5 by @dependabot[bot] in https://github.com/spatie/laravel-one-time-passwords/pull/31
-* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot[bot] in https://github.com/spatie/laravel-one-time-passwords/pull/27
+* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot\[bot\] in https://github.com/spatie/laravel-one-time-passwords/pull/28
+* Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in https://github.com/spatie/laravel-one-time-passwords/pull/31
+* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot\[bot\] in https://github.com/spatie/laravel-one-time-passwords/pull/27
 * feat: add Russian language by @mTresk in https://github.com/spatie/laravel-one-time-passwords/pull/30
 
 ### New Contributors
