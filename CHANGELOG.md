@@ -2,6 +2,15 @@
 
 All notable changes to `laravel-one-time-passwords` will be documented in this file.
 
+## 1.3.0 - 2026-12-16
+
+### Added
+
+- Add Spanish translations for the login form, email notification, and validation messages by @PedroFlores199 (Pedro Flores) in https://github.com/spatie/laravel-one-time-passwords/pull/65.
+- Include the "Remember me" checkbox label as "Recordarme". All 17 Spanish translation keys and their placeholders match the current English files.
+
+**Full changelog**: https://github.com/spatie/laravel-one-time-passwords/compare/1.2.0...1.3.0
+
 ## 1.2.0 - 2026-12-15
 
 ### Added
