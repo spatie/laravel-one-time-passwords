@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Spatie\OneTimePasswords\Actions\ConsumeOneTimePasswordAction;
+use Spatie\OneTimePasswords\Support\Config;
 
 class OneTimePasswordRule implements ValidationRule
 {
@@ -13,11 +14,9 @@ class OneTimePasswordRule implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $result = app(ConsumeOneTimePasswordAction::class)->execute(
-            $this->user,
-            $value,
-            request(),
-        );
+        $action = Config::getAction('consume_one_time_password', ConsumeOneTimePasswordAction::class);
+
+        $result = $action->execute($this->user, $value, request());
 
         if ($result->isOk()) {
             return;

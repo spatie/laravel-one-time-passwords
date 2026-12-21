@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
+use Spatie\OneTimePasswords\Actions\ConsumeOneTimePasswordAction;
+use Spatie\OneTimePasswords\Enums\ConsumeOneTimePasswordResult;
 use Spatie\OneTimePasswords\Livewire\OneTimePasswordComponent;
 use Spatie\OneTimePasswords\Notifications\OneTimePasswordNotification;
 use Spatie\OneTimePasswords\Tests\TestSupport\Models\User;
@@ -110,6 +112,26 @@ it('validates one-time password with custom rule', function () {
 
     $component->call('submitOneTimePassword')
         ->assertHasErrors('oneTimePassword');
+});
+
+it('uses the configured action to consume a one-time password', function () {
+    $oneTimePassword = $this->user->createOneTimePassword();
+    $result = ConsumeOneTimePasswordResult::OneTimePasswordExpired;
+
+    $action = $this->createMock(ConsumeOneTimePasswordAction::class);
+    $action->expects($this->once())->method('execute')->willReturn($result);
+
+    $this->instance($action::class, $action);
+    config()->set('one-time-passwords.actions.consume_one_time_password', $action::class);
+
+    Livewire::test(OneTimePasswordComponent::class, ['email' => $this->user->email])
+        ->set('oneTimePassword', $oneTimePassword->password)
+        ->call('submitOneTimePassword')
+        ->assertHasErrors(['oneTimePassword' => $result->validationMessage()])
+        ->assertNoRedirect();
+
+    $this->assertGuest();
+    $this->assertModelExists($oneTimePassword);
 });
 
 it('authenticates user when valid one-time password is provided', function () {
