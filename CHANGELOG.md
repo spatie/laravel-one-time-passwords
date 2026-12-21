@@ -2,6 +2,17 @@
 
 All notable changes to `laravel-one-time-passwords` will be documented in this file.
 
+## 1.3.1 - 2026-12-21
+
+### Fixed
+
+- Respect the configured `consume_one_time_password` action in `OneTimePasswordRule`, including validation through the Livewire component. The rule and model methods now use the same action resolver.
+- Add regression coverage for a custom action rejecting a code, including its validation message, guest status, and the unconsumed code.
+
+Thanks to @MoatasemGamal for https://github.com/spatie/laravel-one-time-passwords/pull/68.
+
+**Full changelog**: https://github.com/spatie/laravel-one-time-passwords/compare/1.3.0...1.3.1
+
 ## 1.3.0 - 2026-12-16
 
 ### Added
