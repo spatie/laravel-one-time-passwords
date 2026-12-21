@@ -69,7 +69,7 @@ The package tries to make one-time passwords as secure as can be by:
 - letting them expire in a short timeframe (2 minutes by default)
 - only allowing to consume a one-time password on the same IP and user agent as it was generated
 
-All behavior is implemented in action classes that can be modified to your liking.
+The Livewire component and the model methods use the same [customizable actions](docs/advanced-usage/customizing-actions.md) to create and consume one-time passwords.
 
 ## Documentation
 

@@ -5,6 +5,8 @@ weight: 1
 
 The core functionality of this package is implemented in action classes. You can override the default behaviour by creating your own action classes and registering them in the `config/one-time-passwords.php` config file.
 
+To customize verification, extend `ConsumeOneTimePasswordAction` and register your class under `actions.consume_one_time_password`. This setting applies to the `consumeOneTimePassword()` model method and to `OneTimePasswordRule`, which validates codes in the Livewire component.
+
 Here's an example where we override the `create_one_time_password` action to add custom logic after a one-time password is stored:
 
 First, let's create the custom class.
