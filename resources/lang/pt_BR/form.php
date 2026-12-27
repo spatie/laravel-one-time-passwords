@@ -11,4 +11,7 @@ return [
     'submit_login_code_button' => 'Enviar código de acesso único',
 
     'resend_code' => 'Reenviar código',
+    'sending_code' => 'Enviando…',
+    'code_sent' => 'Código enviado',
+    'resend_in' => 'Reenviar em :seconds s',
 ];

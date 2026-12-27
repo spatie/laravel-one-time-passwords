@@ -11,4 +11,7 @@ return [
     'submit_login_code_button' => 'Подтвердить одноразовый код',
 
     'resend_code' => 'Отправить код повторно',
+    'sending_code' => 'Отправка…',
+    'code_sent' => 'Код отправлен',
+    'resend_in' => 'Отправить повторно через :seconds с',
 ];

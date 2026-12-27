@@ -73,9 +73,13 @@ class OneTimePasswordComponent extends Component
             return;
         }
 
-        $this->displayingEmailForm = false;
-
         $user->sendOneTimePassword();
+
+        if (! $this->displayingEmailForm) {
+            $this->dispatch('otp-resent');
+        }
+
+        $this->displayingEmailForm = false;
     }
 
     protected function rateLimitHit(): bool
@@ -83,6 +87,8 @@ class OneTimePasswordComponent extends Component
         $rateLimitKey = "one-time-password-component-send-code.{$this->email}";
 
         if (RateLimiter::tooManyAttempts($rateLimitKey, 10)) {
+            $this->dispatch('otp-send-rate-limited', seconds: RateLimiter::availableIn($rateLimitKey));
+
             return true;
         }
 

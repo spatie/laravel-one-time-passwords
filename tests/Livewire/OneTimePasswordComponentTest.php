@@ -81,18 +81,54 @@ it('sends one-time password when email is submitted', function () {
         ->set('email', $this->user->email)
         ->call('submitEmail')
         ->assertSet('displayingEmailForm', false)
+        ->assertNotDispatched('otp-resent')
         ->assertViewIs('one-time-passwords::livewire.one-time-password-form');
 
     Notification::assertSentTo($this->user, OneTimePasswordNotification::class);
 });
 
 it('can resend code', function () {
-    Livewire::test(OneTimePasswordComponent::class)
-        ->set('email', $this->user->email)
-        ->set('displayingEmailForm', false)
-        ->call('resendCode');
+    Livewire::test(OneTimePasswordComponent::class, ['email' => $this->user->email])
+        ->call('resendCode')
+        ->assertDispatched('otp-resent')
+        ->assertNotDispatched('otp-send-rate-limited');
 
     Notification::assertSentTo($this->user, OneTimePasswordNotification::class);
+});
+
+it('reports the remaining wait without replacing the code and allows a resend after the limit expires', function () {
+    $this->freezeTime();
+
+    $component = Livewire::test(OneTimePasswordComponent::class, ['showRememberMe' => true])
+        ->set('email', $this->user->email)
+        ->call('submitEmail')
+        ->set('remember', true);
+
+    for ($i = 1; $i < 10; $i++) {
+        $component->call('resendCode');
+    }
+
+    $currentCode = $this->user->oneTimePasswords()->sole();
+    $this->travel(18)->seconds();
+
+    $component->set('oneTimePassword', $currentCode->password)
+        ->call('resendCode')
+        ->assertDispatched('otp-send-rate-limited', seconds: 42)
+        ->assertNotDispatched('otp-resent')
+        ->assertSet('oneTimePassword', $currentCode->password)
+        ->assertSet('remember', true);
+
+    Notification::assertCount(10);
+    $this->assertModelExists($currentCode);
+
+    $this->travel(42)->seconds();
+
+    $component->call('resendCode')
+        ->assertDispatched('otp-resent')
+        ->assertNotDispatched('otp-send-rate-limited');
+
+    Notification::assertCount(11);
+    $this->assertModelMissing($currentCode);
 });
 
 it('validates one-time password is required', function () {

@@ -11,4 +11,7 @@ return [
     'submit_login_code_button' => 'Confirmar código de un solo uso',
 
     'resend_code' => 'Reenviar código',
+    'sending_code' => 'Enviando…',
+    'code_sent' => 'Código enviado',
+    'resend_in' => 'Reenviar en :seconds s',
 ];
