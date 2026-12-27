@@ -11,4 +11,7 @@ return [
     'submit_login_code_button' => 'Submit one-time login code',
 
     'resend_code' => 'Resend code',
+    'sending_code' => 'Sending…',
+    'code_sent' => 'Code sent',
+    'resend_in' => 'Resend in :seconds s',
 ];

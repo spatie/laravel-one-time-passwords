@@ -11,4 +11,7 @@ return [
     'submit_login_code_button' => 'إرسال رمز التحقق',
 
     'resend_code' => 'إعادة إرسال رمز التحقق',
+    'sending_code' => 'جارٍ الإرسال…',
+    'code_sent' => 'تم إرسال الرمز',
+    'resend_in' => 'إعادة الإرسال بعد :seconds ث',
 ];

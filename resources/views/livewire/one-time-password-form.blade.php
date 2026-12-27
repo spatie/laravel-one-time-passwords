@@ -1,5 +1,16 @@
 @php use Flux\Flux; @endphp
-<div x-data="{ resendText: '{{ __('one-time-passwords::form.resend_code') }}', isResending: false }">
+<div
+    x-data="{
+        resent: false,
+        seconds: 0,
+        countDown(until) {
+            this.seconds = Math.max(0, Math.ceil((until - Date.now()) / 1000))
+            if (this.seconds > 0) setTimeout(() => this.countDown(until), 1000)
+        }
+    }"
+    x-on:otp-resent.stop="resent = true; setTimeout(() => resent = false, 2000)"
+    x-on:otp-send-rate-limited.stop="countDown(Date.now() + $event.detail.seconds * 1000)"
+>
     <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
         {{ __('one-time-passwords::form.one_time_password_form_title') }}
     </h2>
@@ -47,20 +58,18 @@
 
         <button
             type="button"
-            @click="
-                if (!isResending) {
-                    isResending = true;
-                    resendText = 'Code sent';
-                    $wire.resendCode();
-                    setTimeout(() => {
-                        resendText = '{{ __('one-time-passwords::form.resend_code') }}';
-                        isResending = false;
-                    }, 2000);
-                }
-            "
-            class="text-sm text-gray-600 dark:text-gray-400 cursor-pointer bg-transparent border-0 p-0 m-0 text-left transition-opacity duration-300"
-            :class="{ 'underline': !isResending }"
-            x-text="resendText"
-        ></button>
+            wire:click="resendCode"
+            wire:loading.attr="disabled"
+            wire:target="resendCode"
+            x-bind:disabled="resent || seconds > 0"
+            class="text-sm text-gray-600 dark:text-gray-400 enabled:cursor-pointer enabled:underline bg-transparent border-0 p-0 m-0 text-left transition-opacity duration-300"
+        >
+            <span wire:loading wire:target="resendCode">{{ __('one-time-passwords::form.sending_code') }}</span>
+            <span wire:loading.remove wire:target="resendCode">
+                <span x-show="!resent && !seconds">{{ __('one-time-passwords::form.resend_code') }}</span>
+                <span x-cloak x-show="resent" aria-live="polite">{{ __('one-time-passwords::form.code_sent') }}</span>
+                <span x-cloak x-show="seconds" x-text="@js(__('one-time-passwords::form.resend_in')).replace(':seconds', seconds)"></span>
+            </span>
+        </button>
     </form>
 </div>

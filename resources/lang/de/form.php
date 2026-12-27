@@ -11,4 +11,7 @@ return [
     'submit_login_code_button' => 'Einmalpasswort senden',
 
     'resend_code' => 'Einmalpasswort erneut senden',
+    'sending_code' => 'Wird gesendet…',
+    'code_sent' => 'Code gesendet',
+    'resend_in' => 'Erneut senden in :seconds s',
 ];

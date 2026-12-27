@@ -17,6 +17,12 @@ The component will then display a form asking for the one-time password and a bu
 
 ![image](/docs/laravel-one-time-passwords/v2/images/form-code.png)
 
+### Resending a code
+
+The **Resend code** button shows a confirmation after the server accepts the request. The component allows ten sends per email address in a 60-second window, including the initial request.
+
+When the limit is reached, the button counts down the remaining wait time. The user can still enter their current code while they wait.
+
 ### Only consuming a one-time password
 
 If you want to use the component only for consuming a one-time password, you can pass the `email` prop to the component. 

@@ -24,6 +24,8 @@ The package ships with a Livewire component to allow users to log in using a one
 
 ![image](/docs/images/form-code.png)
 
+If a user reaches the email sending limit, the **Resend code** button shows how long to wait before requesting another code. The user can still enter their current code.
+
 To show a **Remember me** checkbox on the login code form, add `:show-remember-me="true"` to the `<livewire:one-time-password>` tag. The checkbox is hidden by default.
 
 ### Enhanced UI with Flux

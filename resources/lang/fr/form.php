@@ -11,4 +11,7 @@ return [
     'submit_login_code_button' => 'Envoyer le code de connexion',
 
     'resend_code' => 'Renvoyer le code',
+    'sending_code' => 'Envoi en cours…',
+    'code_sent' => 'Code envoyé',
+    'resend_in' => 'Renvoyer dans :seconds s',
 ];
